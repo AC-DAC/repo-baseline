@@ -1,0 +1,3 @@
+# This repo uses its own baseline directly. Install once per clone: `lefthook install`
+extends:
+  - lefthook/base.yml
