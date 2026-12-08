@@ -1,0 +1,15 @@
+# lefthook.yml — install once per clone from the repo root: `lefthook install`
+# Needs: brew install lefthook gitleaks
+#
+# The shared checks (private terms, gitleaks, secret files, history scan) come from
+# AC-DAC/repo-baseline. Add this repo's own checks below.
+remotes:
+  - git_url: https://github.com/AC-DAC/repo-baseline
+    ref: main
+    configs:
+      - lefthook/base.yml
+
+# pre-commit:
+#   commands:
+#     lint:
+#       run: npm run lint

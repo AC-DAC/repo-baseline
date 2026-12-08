@@ -1,0 +1,30 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared Renovate preset for AC-DAC repos. Use with: \"extends\": [\"local>AC-DAC/repo-baseline\"]",
+  "extends": [
+    "config:recommended"
+  ],
+  "timezone": "Australia/Brisbane",
+  "minimumReleaseAge": "7 days",
+  "dependencyDashboard": true,
+  "reviewers": [
+    "AC-DAC"
+  ],
+  "prHourlyLimit": 0,
+  "vulnerabilityAlerts": {
+    "labels": [
+      "security"
+    ]
+  },
+  "packageRules": [
+    {
+      "description": "Major versions can carry breaking changes: label them so they get a closer read",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "addLabels": [
+        "major-update"
+      ]
+    }
+  ]
+}

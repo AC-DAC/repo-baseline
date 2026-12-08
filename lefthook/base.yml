@@ -1,0 +1,32 @@
+# Shared git hooks for every AC-DAC repo, pulled in through lefthook `remotes`.
+# A repo's own lefthook.yml adds its checks (lint, tests, build) on top of these.
+# Needs: brew install lefthook gitleaks
+#
+# .gitignore is the first layer; these hooks are the second, stopping a secret or
+# personal context before it leaves the machine.
+pre-commit:
+  commands:
+    private-terms:
+      # Personal context never reaches git. The checker and its term list live in
+      # ~/.config/git/, outside every repo; skipped where absent.
+      run: 'c="$HOME/.config/git/private-terms-check"; [ ! -x "$c" ] || "$c" staged'
+    gitleaks:
+      run: gitleaks git --staged --redact --no-banner --verbose
+    no-secret-files:
+      # Block .env / key / state files even if .gitignore is ever changed.
+      glob: ["*.env", "**/*.env", ".env", "**/.env", "*.pem", "**/*.pem", "*.key", "**/*.key", "*.tfstate", "**/*.tfstate"]
+      run: "echo 'Refusing to commit secret-bearing file(s): {staged_files}' && exit 1"
+
+pre-push:
+  commands:
+    private-terms:
+      # Every commit not on GitHub yet, with its message: catches old history merged back
+      # from a stale clone, which the commit checks never see.
+      run: 'c="$HOME/.config/git/private-terms-check"; [ ! -x "$c" ] || "$c" push'
+    gitleaks-history:
+      run: gitleaks git --redact --no-banner --verbose
+
+commit-msg:
+  commands:
+    private-terms:
+      run: 'c="$HOME/.config/git/private-terms-check"; [ ! -x "$c" ] || "$c" msg {1}'
