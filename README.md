@@ -12,7 +12,20 @@ The shared starting point for every AC-DAC repository: one place for the git hoo
 | `templates/pull_request_template.md` | PR description with **Verified** / **Not verified** / **After merging**, so each PR says what was actually checked | Copy to `.github/pull_request_template.md` |
 | `templates/ci-node.yml`, `templates/ci-python.yml` | CI starters that run the repo's checks on every pull request | Copy to `.github/workflows/ci.yml` and trim |
 
-## New repo checklist
+## New repo
+
+```sh
+scripts/new-repo.sh NAME                      # private, no CI yet, Renovate with automerge
+scripts/new-repo.sh NAME --ci node            # adds the Node CI starter (or --ci python)
+scripts/new-repo.sh NAME --public             # also turns on secret scanning
+scripts/new-repo.sh NAME --no-automerge       # CI can't vouch for updates (no CI, or a merge is a deploy)
+scripts/new-repo.sh NAME --existing           # retrofit an existing clone (branch + PR; never overwrites a file)
+scripts/new-repo.sh NAME --dry-run            # show what would happen
+```
+
+It creates the repo (private by default) and clones it beside this one, adds the files below, installs the hooks, commits, turns on Dependabot alerts (and secret scanning if public), and opens a homelab PR adding the repo to the Renovate run. **One step stays manual:** give the Renovate app access to the repo (github.com/settings/installations → homelab-renovate-acdac → Configure) **before** merging that homelab PR.
+
+## New repo checklist (what the script does)
 
 1. Copy `templates/lefthook.yml` to the repo root, add the repo's own checks, then run `lefthook install`.
 2. Code repos: add a `renovate.json` that extends this preset, and add the repo to the self-hosted Renovate workflow and the Renovate app. **No CI, or CI that can't vouch for updates? Turn automerge off in that `renovate.json`** (see How updates flow).
