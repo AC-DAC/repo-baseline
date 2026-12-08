@@ -1,0 +1,13 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "local>AC-DAC/repo-baseline"
+  ],
+  "github-actions": {
+    "description": "Also keep the CI starters in templates/ current, so a new repo copied from them starts on today's pinned actions",
+    "managerFilePatterns": [
+      "/(^|/)\\.github/workflows/[^/]+\\.ya?ml$/",
+      "/^templates/[^/]+\\.ya?ml$/"
+    ]
+  }
+}

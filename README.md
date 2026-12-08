@@ -18,6 +18,10 @@ The shared starting point for every AC-DAC repository: one place for the git hoo
 3. Code repos with tests: copy a CI starter.
 4. Turn on Dependabot alerts (Settings → Code security), and secret scanning for public repos.
 
+## Keeping it current
+
+Renovate (the self-hosted run in homelab) reads this repo too: `renovate.json` points its GitHub Actions manager at `templates/` as well as `.github/workflows/`, so the CI starters' pinned actions stay current.
+
 ## Changing the baseline
 
 A change to `lefthook/base.yml` reaches every repo on its next `lefthook install` (or when lefthook refreshes its cached copy), so test it in one repo first.
