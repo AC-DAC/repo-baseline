@@ -1,12 +1,14 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Shared Renovate preset for AC-DAC repos. Use with: \"extends\": [\"local>AC-DAC/repo-baseline\"]",
+  "description": "Shared Renovate preset for AC-DAC repos: weekly PRs (Monday before 6am Brisbane; security any time), minor/patch automerge on green CI, majors manual. Use with: \"extends\": [\"local>AC-DAC/repo-baseline\"]",
   "extends": [
     "config:recommended"
   ],
   "timezone": "Australia/Brisbane",
   "minimumReleaseAge": "7 days",
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "reviewers": [
     "AC-DAC"
   ],
@@ -14,6 +16,9 @@
   "vulnerabilityAlerts": {
     "labels": [
       "security"
+    ],
+    "schedule": [
+      "at any time"
     ]
   },
   "packageRules": [
@@ -25,6 +30,22 @@
       "addLabels": [
         "major-update"
       ]
+    },
+    {
+      "description": "Minor, patch, pin and digest updates merge themselves once CI passes. Renovate merges (platformAutomerge off: no branch protection on this plan) and only on green checks; a merge commit, never squash. Repos without real CI turn this off in their own renovate.json.",
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "automerge": true,
+      "automergeType": "pr",
+      "automergeStrategy": "merge-commit",
+      "platformAutomerge": false
     }
+  ],
+  "schedule": [
+    "before 6am on monday"
   ]
 }
