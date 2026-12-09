@@ -12,6 +12,7 @@ The shared starting point for every AC-DAC repository: one place for the git hoo
 | `templates/pull_request_template.md` | PR description with **Verified** / **Not verified** / **After merging**, so each PR says what was actually checked | Copy to `.github/pull_request_template.md` |
 | `templates/CLAUDE.md` | A lean starting `CLAUDE.md`: current state, "done means", standing rules with their reasons, open items. Session notes go in `docs/history.md`, not here | Copy to the repo root and fill in |
 | `templates/ci-node.yml`, `templates/ci-python.yml` | CI starters that run the repo's checks on every pull request | Copy to `.github/workflows/ci.yml` and trim |
+| `templates/gitleaks.yml` | Secret scan on GitHub's side for **private** repos, where GitHub's own secret scanning isn't available on a personal account. Catches a secret pushed without the local hooks; detects, can't prevent | Copy to `.github/workflows/gitleaks.yml` (the script does this for private repos) |
 
 ## New repo
 
@@ -33,7 +34,7 @@ It creates the repo (private by default) and clones it beside this one, adds the
 3. Code repos with tests: copy a CI starter.
 4. Copy `templates/pull_request_template.md` to `.github/pull_request_template.md`.
 5. Copy `templates/CLAUDE.md` to the repo root and fill it in.
-6. Turn on Dependabot alerts (Settings → Code security), and secret scanning for public repos.
+6. Turn on Dependabot alerts (Settings → Code security), and secret scanning for public repos. Private repos: copy `templates/gitleaks.yml` to `.github/workflows/gitleaks.yml` instead.
 7. Turn on **Automatically delete head branches** (Settings → General → Pull Requests), so merged branches don't pile up.
 
 ## How updates flow
