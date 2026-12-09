@@ -17,7 +17,7 @@ The shared starting point for every AC-DAC repository: one place for the git hoo
 ## New repo
 
 ```sh
-scripts/new-repo.sh NAME                      # private, no CI yet, Renovate with automerge
+scripts/new-repo.sh NAME                      # private, gitleaks scan only (no test CI yet), Renovate with automerge
 scripts/new-repo.sh NAME --ci node            # adds the Node CI starter (or --ci python)
 scripts/new-repo.sh NAME --public             # also turns on secret scanning
 scripts/new-repo.sh NAME --no-automerge       # CI can't vouch for updates (no CI, or a merge is a deploy)
@@ -25,7 +25,9 @@ scripts/new-repo.sh NAME --existing           # retrofit an existing clone (bran
 scripts/new-repo.sh NAME --dry-run            # show what would happen
 ```
 
-It creates the repo (private by default) and clones it beside this one, adds the files below, installs the hooks, commits, turns on Dependabot alerts (and secret scanning if public) and automatic deletion of merged branches, and opens a homelab PR adding the repo to the Renovate run. **One step stays manual:** give the Renovate app access to the repo (github.com/settings/installations → homelab-renovate-acdac → Configure) **before** merging that homelab PR.
+It creates the repo (private by default) and clones it beside this one, adds the files below, installs the hooks, commits, turns on Dependabot alerts (secret scanning if public; the gitleaks workflow if private) and automatic deletion of merged branches, and opens a homelab PR adding the repo to the Renovate run. **One step stays manual:** give the Renovate app access to the repo (github.com/settings/installations → homelab-renovate-acdac → Configure) **before** merging that homelab PR.
+
+**Security policy:** nothing to add per repo. `AC-DAC/.github` holds a default `SECURITY.md` (report vulnerabilities by email) that GitHub shows on every repo without its own.
 
 ## New repo checklist (what the script does)
 
@@ -41,7 +43,7 @@ It creates the repo (private by default) and clones it beside this one, adds the
 
 - Renovate (self-hosted, homelab) opens PRs **once a week, Monday before 6am Brisbane**. Security fixes come any time.
 - **Minor, patch, pin and digest** updates merge themselves once CI passes (merge commit). Majors are labelled `major-update` and wait for a person.
-- A repo turns automerge off in its own `renovate.json` when CI can't vouch for an update: homelab (no CI; a merge is a deploy), EchoVoice (CI can't run MLX), and Grotto's native/model packages.
+- A repo turns automerge off in its own `renovate.json` when CI can't vouch for an update: homelab (no test CI; a merge is a deploy), EchoVoice (CI can't run MLX), and Grotto's native/model packages.
 - An automerged update reaches `main`, not production: deployed apps still change only when deployed.
 
 ## Keeping it current
