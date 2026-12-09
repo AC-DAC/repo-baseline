@@ -23,6 +23,11 @@ drift.
 
 Each rule says what to do, when it applies and why. Delete a rule when its reason is gone.
 
+- **A migration deletes what it replaces, in the same change.** When code, styles or docs move
+  to a new form, remove the old form as each piece is converted, and list what's left under
+  Open items. Why: a half-finished migration leaves two systems side by side, and the old one
+  goes stale without anyone noticing (a CSS migration once left 140 of 175 rules dead).
+
 ## Open items
 
 What's next, what's parked, and why.
