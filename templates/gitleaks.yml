@@ -1,0 +1,33 @@
+# Secret scan on GitHub's side, for PRIVATE repos: GitHub's own secret scanning isn't
+# available for private repos on a personal account. Catches a secret that reached
+# GitHub without passing the local hooks (pushed from another machine or clone, or
+# with hooks skipped). It detects after the push and can't stop it; a failed run emails.
+# Public repos don't need it: GitHub secret scanning + push protection cover them.
+# Copy to .github/workflows/gitleaks.yml. Uses the repo's .gitleaks.toml / .gitleaksignore
+# if present. No licence needed for personal-account repos.
+name: gitleaks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: gitleaks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: false # keeps the token read-only; the failed run is the alert

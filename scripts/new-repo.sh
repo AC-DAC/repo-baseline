@@ -5,8 +5,8 @@
 #                            [--no-automerge] [--existing] [--dry-run] [--local-only DIR]
 #
 # Does: create the GitHub repo (private by default) and clone it next to repo-baseline,
-# or use an existing clone (--existing); copy the hooks file, PR template, CLAUDE.md, CI starter and
-# renovate.json from templates/; lefthook install; commit (new repo: to main; existing:
+# or use an existing clone (--existing); copy the hooks file, PR template, CLAUDE.md, CI starter,
+# the gitleaks workflow (private repos) and renovate.json from templates/; lefthook install; commit (new repo: to main; existing:
 # a branch + PR); turn on Dependabot alerts (and secret scanning if public) and automatic
 # deletion of merged branches; open a homelab PR adding the repo to the Renovate run.
 # Leaves to you: give the Renovate app access to the repo BEFORE merging the homelab PR
@@ -85,6 +85,7 @@ else sed '/^# pre-commit:/,$d' "$T/lefthook.yml" > "$dir/lefthook.yml"; echo "  
 put "$T/pull_request_template.md" ".github/pull_request_template.md"
 put "$T/CLAUDE.md" "CLAUDE.md"
 [ "$ci" = none ] || put "$T/ci-$ci.yml" ".github/workflows/ci.yml"
+[ "$vis" = public ] || put "$T/gitleaks.yml" ".github/workflows/gitleaks.yml"   # private: no GitHub secret scanning
 if [ "$renovate" = 1 ]; then
   if [ -e "$dir/renovate.json" ]; then echo "  keep existing renovate.json"
   elif [ "$dry" = 1 ]; then echo "  + renovate.json (automerge $([ $automerge = 1 ] && echo on || echo off))"
