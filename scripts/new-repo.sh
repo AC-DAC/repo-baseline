@@ -7,8 +7,8 @@
 # Does: create the GitHub repo (private by default) and clone it next to repo-baseline,
 # or use an existing clone (--existing); copy the hooks file, PR template, CLAUDE.md, CI starter and
 # renovate.json from templates/; lefthook install; commit (new repo: to main; existing:
-# a branch + PR); turn on Dependabot alerts (and secret scanning if public); open a homelab
-# PR adding the repo to the Renovate run.
+# a branch + PR); turn on Dependabot alerts (and secret scanning if public) and automatic
+# deletion of merged branches; open a homelab PR adding the repo to the Renovate run.
 # Leaves to you: give the Renovate app access to the repo BEFORE merging the homelab PR
 # (github.com/settings/installations → homelab-renovate-acdac → Configure).
 #
@@ -32,7 +32,7 @@ while [ $# -gt 0 ]; do
     --existing) existing=1 ;;
     --dry-run) dry=1 ;;
     --local-only) local_dir="${2:?--local-only needs a directory}"; shift ;;
-    -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
     -*) echo "unknown option: $1" >&2; exit 2 ;;
     *) name="$1" ;;
   esac
@@ -137,11 +137,12 @@ else
 fi
 
 # --- 4. GitHub settings -------------------------------------------------------------
-say "security settings"
+say "GitHub settings"
 run gh api -X PUT "repos/$OWNER/$name/vulnerability-alerts" --silent; [ "$dry" = 1 ] || echo "  Dependabot alerts on"
 if [ "$vis" = public ]; then
   run gh api -X PATCH "repos/$OWNER/$name" -f 'security_and_analysis[secret_scanning][status]=enabled' --silent; [ "$dry" = 1 ] || echo "  secret scanning on"
 fi
+run gh api -X PATCH "repos/$OWNER/$name" -F delete_branch_on_merge=true --silent; [ "$dry" = 1 ] || echo "  merged branches deleted automatically"
 
 # --- 5. Renovate run (homelab PR) ---------------------------------------------------
 if [ "$renovate" = 1 ]; then

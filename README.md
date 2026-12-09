@@ -24,7 +24,7 @@ scripts/new-repo.sh NAME --existing           # retrofit an existing clone (bran
 scripts/new-repo.sh NAME --dry-run            # show what would happen
 ```
 
-It creates the repo (private by default) and clones it beside this one, adds the files below, installs the hooks, commits, turns on Dependabot alerts (and secret scanning if public), and opens a homelab PR adding the repo to the Renovate run. **One step stays manual:** give the Renovate app access to the repo (github.com/settings/installations → homelab-renovate-acdac → Configure) **before** merging that homelab PR.
+It creates the repo (private by default) and clones it beside this one, adds the files below, installs the hooks, commits, turns on Dependabot alerts (and secret scanning if public) and automatic deletion of merged branches, and opens a homelab PR adding the repo to the Renovate run. **One step stays manual:** give the Renovate app access to the repo (github.com/settings/installations → homelab-renovate-acdac → Configure) **before** merging that homelab PR.
 
 ## New repo checklist (what the script does)
 
@@ -34,6 +34,7 @@ It creates the repo (private by default) and clones it beside this one, adds the
 4. Copy `templates/pull_request_template.md` to `.github/pull_request_template.md`.
 5. Copy `templates/CLAUDE.md` to the repo root and fill it in.
 6. Turn on Dependabot alerts (Settings → Code security), and secret scanning for public repos.
+7. Turn on **Automatically delete head branches** (Settings → General → Pull Requests), so merged branches don't pile up.
 
 ## How updates flow
 
