@@ -5,7 +5,7 @@
 #                            [--no-automerge] [--existing] [--dry-run] [--local-only DIR]
 #
 # Does: create the GitHub repo (private by default) and clone it next to repo-baseline,
-# or use an existing clone (--existing); copy the hooks file, PR template, CI starter and
+# or use an existing clone (--existing); copy the hooks file, PR template, CLAUDE.md, CI starter and
 # renovate.json from templates/; lefthook install; commit (new repo: to main; existing:
 # a branch + PR); turn on Dependabot alerts (and secret scanning if public); open a homelab
 # PR adding the repo to the Renovate run.
@@ -83,6 +83,7 @@ if [ -e "$dir/lefthook.yml" ]; then
 elif [ "$dry" = 1 ]; then echo "  + lefthook.yml"
 else sed '/^# pre-commit:/,$d' "$T/lefthook.yml" > "$dir/lefthook.yml"; echo "  + lefthook.yml"; fi
 put "$T/pull_request_template.md" ".github/pull_request_template.md"
+put "$T/CLAUDE.md" "CLAUDE.md"
 [ "$ci" = none ] || put "$T/ci-$ci.yml" ".github/workflows/ci.yml"
 if [ "$renovate" = 1 ]; then
   if [ -e "$dir/renovate.json" ]; then echo "  keep existing renovate.json"
@@ -115,7 +116,7 @@ if [ "$dry" = 0 ]; then (cd "$dir" && lefthook install >/dev/null && lefthook du
 [ -n "$local_dir" ] && { say "local-only: done (no commit, no GitHub changes)"; exit 0; }
 
 # --- 3. commit ----------------------------------------------------------------------
-what="hooks, PR template"; [ "$ci" = none ] || what="$what, CI ($ci)"; [ "$renovate" = 1 ] && what="$what, Renovate"
+what="hooks, PR template, CLAUDE.md"; [ "$ci" = none ] || what="$what, CI ($ci)"; [ "$renovate" = 1 ] && what="$what, Renovate"
 say "committing"
 run git -C "$dir" add -A
 if [ "$dry" = 1 ]; then echo "  would commit: Repo baseline: $what"
