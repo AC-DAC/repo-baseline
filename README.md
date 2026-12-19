@@ -41,7 +41,7 @@ It creates the repo (private by default) and clones it beside this one, adds the
 
 ## How updates flow
 
-- Renovate (self-hosted, homelab) opens PRs **once a week, Monday before 6am Brisbane**. Security fixes come any time.
+- Renovate (self-hosted, homelab) opens PRs **once a week, on Monday (Brisbane)**. The window is the whole day because GitHub starts scheduled runs hours late (with a 6am cutoff, the 14 Dec 2026 run missed it and no updates opened). Security fixes come any time.
 - **Minor, patch, pin and digest** updates merge themselves once CI passes (merge commit). Majors are labelled `major-update` and wait for a person.
 - A repo turns automerge off in its own `renovate.json` when CI can't vouch for an update: homelab (no test CI; a merge is a deploy), EchoVoice (CI can't run MLX), and Grotto's native/model packages.
 - An automerged update reaches `main`, not production: deployed apps still change only when deployed.

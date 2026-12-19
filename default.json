@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Shared Renovate preset for AC-DAC repos: weekly PRs (Monday before 6am Brisbane; security any time), minor/patch automerge on green CI, majors manual. Use with: \"extends\": [\"local>AC-DAC/repo-baseline\"]",
+  "description": "Shared Renovate preset for AC-DAC repos: weekly PRs (any time Monday, Brisbane, because GitHub starts scheduled runs hours late; security any time), minor/patch automerge on green CI, majors manual. Use with: \"extends\": [\"local>AC-DAC/repo-baseline\"]",
   "extends": [
     "config:recommended"
   ],
@@ -46,6 +46,6 @@
     }
   ],
   "schedule": [
-    "before 6am on monday"
+    "on monday"
   ]
 }
