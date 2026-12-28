@@ -12,7 +12,8 @@
 # Leaves to you: give the Renovate app access to the repo BEFORE merging the homelab PR
 # (github.com/settings/installations → homelab-renovate-acdac → Configure).
 #
-# --no-automerge  for repos whose CI can't vouch for updates (no CI, or a merge is a deploy)
+# Automerge is on only with --ci node|python: without tests, nothing vouches for an update.
+# --no-automerge  turns it off with --ci too (CI can't vouch for updates, or a merge is a deploy)
 # --dry-run       print what would happen; change nothing
 # --local-only    write the files into DIR (git init) and stop: no GitHub calls (for testing)
 set -euo pipefail
@@ -40,6 +41,7 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$name" ] || { echo "usage: $0 NAME [options]  (--help)" >&2; exit 2; }
 case "$ci" in node|python|none) ;; *) echo "--ci must be node, python or none" >&2; exit 2 ;; esac
+[ "$ci" != none ] || automerge=0
 [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "repo name: letters, digits, . _ - only" >&2; exit 2; }
 
 run() { if [ "$dry" = 1 ]; then echo "  would run: $*"; else "$@"; fi; }
@@ -167,5 +169,5 @@ fi
 echo
 echo "✓ $OWNER/$name is on the baseline."
 [ "$renovate" = 1 ] && echo "  Still yours: github.com/settings/installations → homelab-renovate-acdac → Configure → add $name, THEN merge the homelab PR."
-[ "$ci" = none ] && [ ! -e "$dir/.github/workflows/ci.yml" ] && echo "  No CI: copy a starter later if the repo gets code (templates/ci-node.yml, ci-python.yml)."
+[ "$ci" = none ] && [ ! -e "$dir/.github/workflows/ci.yml" ] && echo "  No CI: copy a starter later if the repo gets code (templates/ci-node.yml, ci-python.yml), then turn automerge on by removing packageRules from renovate.json."
 exit 0

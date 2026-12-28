@@ -17,10 +17,10 @@ The shared starting point for every AC-DAC repository: one place for the git hoo
 ## New repo
 
 ```sh
-scripts/new-repo.sh NAME                      # private, gitleaks scan only (no test CI yet), Renovate with automerge
-scripts/new-repo.sh NAME --ci node            # adds the Node CI starter (or --ci python)
+scripts/new-repo.sh NAME                      # private, gitleaks scan only (no test CI yet), Renovate without automerge
+scripts/new-repo.sh NAME --ci node            # adds the Node CI starter (or --ci python) and automerge
 scripts/new-repo.sh NAME --public             # also turns on secret scanning
-scripts/new-repo.sh NAME --no-automerge       # CI can't vouch for updates (no CI, or a merge is a deploy)
+scripts/new-repo.sh NAME --ci node --no-automerge   # CI can't vouch for updates, or a merge is a deploy
 scripts/new-repo.sh NAME --existing           # retrofit an existing clone (branch + PR; never overwrites a file)
 scripts/new-repo.sh NAME --dry-run            # show what would happen
 ```
