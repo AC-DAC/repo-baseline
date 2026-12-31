@@ -114,7 +114,14 @@ JSON
     echo "  + renovate.json (automerge $([ $automerge = 1 ] && echo on || echo off))"
   fi
 fi
-if [ "$dry" = 0 ]; then (cd "$dir" && lefthook install >/dev/null && lefthook dump >/dev/null) && echo "  lefthook installed"; fi
+if [ "$dry" = 0 ]; then
+  # `set -e` ignores a failure on the left of &&: without this the commit and push below went ahead
+  # with no private-terms or gitleaks check.
+  if ! (cd "$dir" && lefthook install >/dev/null && lefthook dump >/dev/null); then
+    echo "lefthook could not be installed in $dir: stopped before the first commit" >&2; exit 1
+  fi
+  echo "  lefthook installed"
+fi
 
 [ -n "$local_dir" ] && { say "local-only: done (no commit, no GitHub changes)"; exit 0; }
 
@@ -154,10 +161,12 @@ if [ "$renovate" = 1 ]; then
   else
     say "homelab PR: add $name to the Renovate run"
     if [ "$dry" = 0 ]; then
+      [ -z "$(git -C "$ROOT/homelab" status --porcelain)" ] || {
+        echo "  ! homelab has uncommitted changes, so no PR there: commit them, then run this again with --existing" >&2; exit 1; }
       git -C "$ROOT/homelab" switch -q main && git -C "$ROOT/homelab" pull -q --ff-only
       git -C "$ROOT/homelab" switch -q -c "chore/renovate-$name"
       sed -i '' -E "s#(          repositories: [^[:space:]]+)#\1,$name#; s#(          RENOVATE_REPOSITORIES: [^[:space:]]+)#\1,$OWNER/$name#" "$wf"
-      git -C "$ROOT/homelab" commit -q -am "Renovate: add $name"
+      git -C "$ROOT/homelab" commit -q -m "Renovate: add $name" -- .github/workflows/renovate.yml
       git -C "$ROOT/homelab" push -q -u origin HEAD
       gh pr create -R "$OWNER/homelab" --base main --title "Renovate: add $name" \
         --body "Adds $name to the Renovate run. **Before merging:** give the homelab-renovate-acdac app access to $name, or the token step fails and Renovate stops for every repo."
